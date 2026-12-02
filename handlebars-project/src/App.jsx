@@ -3,21 +3,22 @@ import React, { useState, useEffect } from "react";
 import Handlebars from "handlebars";
 import "./App.css";
 
-// 1. Register custom Handlebars helper
-// Registered before the React component renders
+// 1. Register Custom Handlebars Helper
 Handlebars.registerHelper("formatCurrency", function (price) {
   return "$" + Number(price).toFixed(2);
 });
 
-// 2. Create Handlebars template
+// 2. Create Handlebars Template
 const productTemplate = `
   <div class="product-card">
 
-    <h2 class="product-title">{{title}}</h2>
+    <h2 class="product-title">
+      {{title}}
+    </h2>
 
     <div class="price-section">
       <p class="price">
-        {{formatCurrency price}}
+        Price: {{formatCurrency price}}
       </p>
     </div>
 
@@ -38,29 +39,27 @@ const productTemplate = `
   </div>
 `;
 
-// 3. Compile Handlebars template
+// 3. Compile Handlebars Template
 const compiledTemplate = Handlebars.compile(productTemplate);
 
-// 4. React Component
+// 4. Main React Component
 function App() {
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // 5. Fetch API data
+  // 5. Fetch Product Data from API
   useEffect(() => {
 
     const fetchProduct = async () => {
-
       try {
-
         const response = await fetch(
           "https://dummyjson.com/products/1"
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch product");
+          throw new Error("Failed to fetch product data");
         }
 
         const data = await response.json();
@@ -68,13 +67,10 @@ function App() {
         setProduct(data);
 
       } catch (err) {
-
         setError(err.message);
 
       } finally {
-
         setLoading(false);
-
       }
     };
 
@@ -82,7 +78,7 @@ function App() {
 
   }, []);
 
-  // 6. Loading state
+  // 6. Display Loading Message
   if (loading) {
     return (
       <div className="container">
@@ -91,7 +87,7 @@ function App() {
     );
   }
 
-  // 7. Error handling
+  // 7. Display Error Message
   if (error || !product) {
     return (
       <div className="container">
@@ -100,15 +96,15 @@ function App() {
     );
   }
 
-  // 8. Pass filtered API data to Handlebars
+  // 8. Pass API Data to Handlebars Template
   const html = compiledTemplate({
     title: product.title,
     price: product.price,
     discountPercentage: product.discountPercentage,
-    tags: product.tags || []
+    tags: product.tags || [],
   });
 
-  // 9. Display product
+  // 9. Display Product Details
   return (
     <div className="container">
 
@@ -118,9 +114,7 @@ function App() {
         Product Details Using Filtered API Data
       </p>
 
-      <div
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <div dangerouslySetInnerHTML={{ __html: html }} />
 
     </div>
   );
